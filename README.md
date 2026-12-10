@@ -41,11 +41,17 @@ cd livliv-creator
 npm install
 ```
 
-### 2. 準備角色素材（推薦交給 AI Agent 執行）
+### 2. 準備角色素材（推薦使用 Google Antigravity）
 
-- **使用 AI Agent（推薦）**：直接將角色設定圖貼給 Agent，並指示依照 `livliv-creator/skill/SKILL.md` 的流程，使用 Nano Banana 3 生成 `workspace/<角色ID>/raw/*.png` 與 `workspace/<角色ID>/config.json`。
-  > 若想讓 Antigravity 在整個工作區自動偵測此 Skill，可將 `livliv-creator/skill/` 複製為 `.agents/skills/nb3-livliv-creator/`。
-- **手動準備**：複製 `templates/character.config.example.json` 到 `workspace/<角色ID>/config.json`，並依 `skill/references/nb3-livliv-decomposition.md` 放入對齊同畫布尺寸的 PNG 部件圖至 `workspace/<角色ID>/raw/`。
+- **使用 Google Antigravity（強烈推薦）**：
+  Google Antigravity 內建 Nano Banana 3 生圖代理並原生支援 Agent Skill，**無須額外申請付費 API** 即可完成整套拆層與合成檢查：
+  1. 以 **Google Antigravity** 開啟本專案資料夾。
+  2. 直接將您的角色立繪／設定圖貼到對話視窗，並輸入：
+     > `請照 skill/SKILL.md 幫我製作 .livliv 模型`
+  3. Agent 會自動完成正面主圖、像素對齊拆層、嘴型與表情貼圖，並產生對應的 `workspace/<角色ID>/config.json`。
+  > 若希望 Antigravity 在整個工作區自動偵測此 Skill，可將 `skill/` 複製為 `.agents/skills/nb3-livliv-creator/`。
+- **其他 AI Agent 或手動準備**：
+  亦可使用其他支援 Skill 的 AI Agent，或手動複製 `templates/character.config.example.json` 至 `workspace/<角色ID>/config.json`，並依 `skill/references/nb3-livliv-decomposition.md` 將對齊同畫布尺寸的 PNG 部件圖放入 `workspace/<角色ID>/raw/`。
 
 ### 3. 建構、驗證與打包 `.livliv`
 
