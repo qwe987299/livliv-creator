@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivLiv Creator · 本機模型預覽測試器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1219;
+      --panel: rgba(24, 29, 41, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #e8edf7;
+      --muted: #93a0b8;
+      --accent: #5b8cff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(circle at 35% 30%, #1b2234 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      height: 100%;
+    }
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .drop-hint {
+      position: absolute;
+      inset: 16px;
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      background: rgba(15, 18, 25, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .stage-wrap.dragging .drop-hint { display: flex; }
+    .status-pill {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .sidebar {
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    select, button, input[type="file"] {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    button {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.14); }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .slider-row input[type="range"] { width: 100%; }
+    .slider-val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage-wrap" id="dropZone">
+      <canvas id="stage"></canvas>
+      <div class="drop-hint">放開滑鼠以載入 .livliv / .zip 模型</div>
+      <div class="status-pill" id="status">準備就緒</div>
+    </div>
+
+    <aside class="sidebar">
+      <h1>LivLiv Creator 預覽器</h1>
+
+      <div>
+        <div class="section-title">選擇模型</div>
+        <select id="modelSelect"></select>
+        <div style="margin-top:8px;">
+          <input type="file" id="fileInput" accept=".livliv,.zip" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">互動模式</div>
+        <label class="toggle-row">
+          <span>自動待機動作（Idle）</span>
+          <input type="checkbox" id="toggleIdle" checked />
+        </label>
+        <label class="toggle-row">
+          <span>跟隨滑鼠指標</span>
+          <input type="checkbox" id="toggleFollow" checked />
+        </label>
+        <div class="row" style="margin-top:8px;">
+          <button id="btnNod">點頭</button>
+          <button id="btnShake">搖頭</button>
+          <button id="btnHop">跳一下</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">表情（Expressions）</div>
+        <div class="chip-grid" id="exprGrid"></div>
+      </div>
+
+      <div>
+        <div class="section-title">標準參數（雙擊滑桿重設）</div>
+        <div id="paramList"></div>
+        <button id="btnResetParams" style="margin-top:6px;">重設全部參數</button>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    const statusEl = document.getElementById('status');
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    let Player;
+    try {
+      setStatus('正在載入本機 @livliv-dev/player 引擎...');
+      const mod = await import('/player/dist/index.js');
+      if (!mod?.Player) throw new Error('模組未匯出 Player');
+      Player = mod.Player;
+    } catch (err) {
+      console.error(err);
+      setStatus('找不到本機 @livliv-dev/player 引擎，請先於 livliv-creator 目錄執行 npm install 後重啟預覽伺服器。');
+      throw err;
+    }
+
+    const canvas = document.getElementById('stage');
+    const modelSelect = document.getElementById('modelSelect');
+    const fileInput = document.getElementById('fileInput');
+    const exprGrid = document.getElementById('exprGrid');
+    const paramList = document.getElementById('paramList');
+    const dropZone = document.getElementById('dropZone');
+    const toggleIdle = document.getElementById('toggleIdle');
+    const toggleFollow = document.getElementById('toggleFollow');
+
+    const PARAMS = [
+      ['angleX', -30, 30, 0, 0.5],
+      ['angleY', -30, 30, 0, 0.5],
+      ['angleZ', -30, 30, 0, 0.5],
+      ['eyeLOpen', 0, 1, 1, 0.02],
+      ['eyeROpen', 0, 1, 1, 0.02],
+      ['eyeBallX', -1, 1, 0, 0.05],
+      ['eyeBallY', -1, 1, 0, 0.05],
+      ['browLY', -1, 1, 0, 0.05],
+      ['browRY', -1, 1, 0, 0.05],
+      ['mouthOpen', 0, 1, 0, 0.02],
+      ['vowel', -1, 1, 0, 0.05],
+      ['smile', 0, 1, 0, 0.02],
+      ['bodyX', -10, 10, 0, 0.2],
+      ['bodyZ', -10, 10, 0, 0.2],
+      ['breath', 0, 1, 0, 0.02],
+    ];
+
+    const player = new Player(canvas, {
+      lang: 'zh-Hant',
+      idle: true,
+      followPointer: 'canvas',
+    });
+
+    function renderExpressions() {
+      exprGrid.innerHTML = '';
+      const clearBtn = document.createElement('button');
+      clearBtn.textContent = '預設（無）';
+      clearBtn.classList.add('active');
+      clearBtn.onclick = () => {
+        player.setExpression(null);
+        for (const b of exprGrid.querySelectorAll('button')) b.classList.remove('active');
+        clearBtn.classList.add('active');
+      };
+      exprGrid.appendChild(clearBtn);
+
+      for (const ex of player.expressions || []) {
+        const btn = document.createElement('button');
+        btn.textContent = ex.label || ex.id;
+        btn.onclick = () => {
+          player.setExpression(ex.id);
+          for (const b of exprGrid.querySelectorAll('button')) b.classList.remove('active');
+          btn.classList.add('active');
+        };
+        exprGrid.appendChild(btn);
+      }
+    }
+
+    const sliders = [];
+    for (const [key, min, max, def, step] of PARAMS) {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      const label = document.createElement('span');
+      label.textContent = key;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = String(min);
+      input.max = String(max);
+      input.step = String(step);
+      input.value = String(def);
+      const val = document.createElement('span');
+      val.className = 'slider-val';
+      val.textContent = String(def);
+
+      const apply = (v) => {
+        player.params[key] = v;
+        val.textContent = Number(v).toFixed(2).replace(/\.00$/, '');
+      };
+      input.oninput = () => apply(parseFloat(input.value));
+      input.ondblclick = () => {
+        input.value = String(def);
+        apply(def);
+      };
+      sliders.push({ input, def, apply });
+      row.append(label, input, val);
+      paramList.appendChild(row);
+    }
+
+    document.getElementById('btnResetParams').onclick = () => {
+      for (const s of sliders) {
+        s.input.value = String(s.def);
+        s.apply(s.def);
+      }
+    };
+
+    toggleIdle.onchange = () => { player.idle = toggleIdle.checked; };
+    toggleFollow.onchange = () => { player.followPointer = toggleFollow.checked ? 'canvas' : false; };
+    document.getElementById('btnNod').onclick = () => player.act('nod');
+    document.getElementById('btnShake').onclick = () => player.act('shake');
+    document.getElementById('btnHop').onclick = () => player.act('hop');
+
+    async function loadSource(source, displayName) {
+      setStatus(`載入中：${displayName} ...`);
+      try {
+        const info = await player.load(source);
+        renderExpressions();
+        setStatus(`已載入：${info?.name || displayName}`);
+      } catch (err) {
+        console.error(err);
+        setStatus(`載入失敗：${err.message || err}`);
+      }
+    }
+
+    fileInput.onchange = () => {
+      const file = fileInput.files?.[0];
+      if (file) loadSource(file, file.name);
+    };
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragging');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragging');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadSource(file, file.name);
+    });
+
+    async function init() {
+      const res = await fetch('/api/models');
+      const { models } = await res.json();
+      modelSelect.innerHTML = '';
+      if (!models.length) {
+        const opt = document.createElement('option');
+        opt.textContent = '（尚無模型，請先建構或拖曳 .livliv）';
+        modelSelect.appendChild(opt);
+        return;
+      }
+      for (const m of models) {
+        const opt = document.createElement('option');
+        opt.value = m.url;
+        opt.textContent = m.label;
+        modelSelect.appendChild(opt);
+      }
+      modelSelect.onchange = () => loadSource(modelSelect.value, modelSelect.selectedOptions[0].textContent);
+      await loadSource(models[0].url, models[0].label);
+    }
+
+    init();
+  </script>
+</body>
+</html>

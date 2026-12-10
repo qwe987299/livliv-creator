@@ -1,0 +1,21 @@
+{
+  "name": "livliv-creator",
+  "version": "1.0.0",
+  "description": "Nano Banana 3 → .livliv (Format 4.3) 原生角色拆層、建構、驗證、打包與本機預覽工具組",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.2.0"
+  },
+  "scripts": {
+    "build-model": "node scripts/build_livliv.mjs",
+    "validate": "node scripts/validate_livliv.mjs",
+    "pack": "node scripts/pack_livliv.mjs",
+    "preview": "node scripts/preview_server.mjs"
+  },
+  "dependencies": {
+    "@livliv-dev/player": "^0.6.2",
+    "pngjs": "^7.0.0"
+  }
+}

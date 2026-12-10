@@ -1,0 +1,92 @@
+{
+  "id": "my_character",
+  "name": "MyCharacter",
+  "author": {
+    "name": "Creator"
+  },
+  "license": {
+    "id": "CC-BY-NC-4.0",
+    "text": "Personal & non-commercial showcase."
+  },
+  "watermark": {
+    "kind": "none"
+  },
+  "canvas": [1024, 1536],
+  "profile": {
+    "id": "anime_half",
+    "facing": "front",
+    "glasses": false
+  },
+  "preprocess": {
+    "removeMatte": false,
+    "matteColor": "auto",
+    "matteTolerance": 28,
+    "padding": 4
+  },
+  "expressions": [
+    {
+      "id": "smile",
+      "label": { "zh": "笑", "zh-Hant": "笑", "en": "Smile", "ja": "笑顔" },
+      "hotkey": "1",
+      "brows": "keep"
+    },
+    {
+      "id": "shy",
+      "label": { "zh": "害羞", "zh-Hant": "害羞", "en": "Shy", "ja": "照れ" },
+      "hotkey": "2",
+      "brows": "redrawn"
+    },
+    {
+      "id": "angry",
+      "label": { "zh": "生气", "zh-Hant": "生氣", "en": "Angry", "ja": "怒り" },
+      "hotkey": "3",
+      "brows": "redrawn"
+    },
+    {
+      "id": "sad",
+      "label": { "zh": "难过", "zh-Hant": "難過", "en": "Sad", "ja": "悲しい" },
+      "hotkey": "4",
+      "brows": "redrawn"
+    }
+  ],
+  "tuning": {
+    "turn": 1,
+    "nod": 1,
+    "hair": 1,
+    "hair_sway": 1,
+    "hair_rest": 1,
+    "blink": 1,
+    "expr": 1,
+    "mouth": 1,
+    "breath": 1,
+    "gaze": 1,
+    "fringe": 1,
+    "parts": 1
+  },
+  "rig": {
+    "yaw": 0.36,
+    "pitch": 0.24,
+    "roll": 0.55,
+    "bulge": 1,
+    "hair": {
+      "front": [140, 11, 0.022, 70, 7],
+      "back": [48, 5.5, 0.06, 24, 3.5],
+      "side": [64, 6.5, 0.045, 32, 4.5]
+    },
+    "hair_limit": 0.25,
+    "wind": 1,
+    "breath": 1,
+    "sway": 1,
+    "brow": 0.06,
+    "body": {
+      "yaw": 0.35,
+      "roll": 0.3,
+      "breath": 1,
+      "bust": 0
+    },
+    "chains": [],
+    "parts": []
+  },
+  "anchorsOverride": {},
+  "extraLayers": []
+}
