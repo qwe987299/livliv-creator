@@ -82,3 +82,5 @@ npm run preview
 ## 授權與致謝
 
 本專案延伸自 [livliv-dev/player](https://github.com/livliv-dev/player)（Format 4.3 規範與播放器引擎），採用與上游相同的 **Apache License 2.0** 授權（詳見 [LICENSE](./LICENSE) 與 [NOTICE](./NOTICE)）。
+
+> **聲明**：本專案為獨立社群工具，與 LivLiv 官方無附屬關係，亦未獲得其官方背書（This project is an independent community tool and is not officially affiliated with or endorsed by LivLiv）。
