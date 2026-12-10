@@ -275,14 +275,21 @@
       val.className = 'slider-val';
       val.textContent = String(def);
 
-      const apply = (v) => {
+      const ALWAYS_MANUAL_PARAMS = new Set(['mouthOpen', 'vowel', 'smile']);
+
+      const apply = (v, fromUser = false) => {
+        if (fromUser && !ALWAYS_MANUAL_PARAMS.has(key) && toggleIdle.checked) {
+          toggleIdle.checked = false;
+          player.idle = false;
+          setStatus('手動參數模式（已自動關閉自動待機 Idle）');
+        }
         player.params[key] = v;
         val.textContent = Number(v).toFixed(2).replace(/\.00$/, '');
       };
-      input.oninput = () => apply(parseFloat(input.value));
+      input.oninput = () => apply(parseFloat(input.value), true);
       input.ondblclick = () => {
         input.value = String(def);
-        apply(def);
+        apply(def, true);
       };
       sliders.push({ input, def, apply });
       row.append(label, input, val);
